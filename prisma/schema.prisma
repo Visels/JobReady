@@ -342,6 +342,7 @@ model User {
   emailVerified              DateTime?
   image                      String?
   credits                    Int                                  @default(1)
+  isTestAccount              Boolean                              @default(false)
   welcomeEmailSentAt         DateTime?
   resendContactSyncedAt      DateTime?
   createdAt                  DateTime                             @default(now())

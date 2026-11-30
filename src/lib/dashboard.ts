@@ -34,6 +34,7 @@ type DashboardServiceInput = {
 };
 
 type UserPlanSource = {
+  isTestAccount?: boolean;
   purchases: Array<{
     createdAt: Date;
     plan: string | null;
@@ -133,7 +134,7 @@ function getPlan(
   const activeAccess = getActivePaidAccess(source.purchases);
   const daysRemaining = activeAccess?.daysRemaining ?? 0;
   const creditBalance = balances.creditBalance ?? 0;
-  const planName = activeAccess
+  const planName = source.isTestAccount ? "Test account" : activeAccess
     ? `${purchasePlanName(activeAccess.purchase)}`
     : creditBalance > 0
       ? "Jiandae credits"
@@ -143,6 +144,7 @@ function getPlan(
     name: planName,
     daysRemaining,
     hasUnlimitedSessions: false,
+    hasUnlimitedCredits: source.isTestAccount ?? false,
     creditBalance,
     currentVisaType: null,
   };
@@ -185,6 +187,7 @@ async function loadDashboardAccount(db: PrismaClient, userId: string) {
       id: true,
       name: true,
       email: true,
+      isTestAccount: true,
       purchases: {
         orderBy: { createdAt: "desc" },
         take: 5,
@@ -1052,7 +1055,7 @@ async function loadDashboardSidebarPlan(
     unreadNotificationCount:
       urgentSavedJobCount +
       (openApplicationCount > 0 ? 1 : 0) +
-      (plan.creditBalance === 0 ? 1 : 0),
+      (plan.creditBalance === 0 && !plan.hasUnlimitedCredits ? 1 : 0),
   };
 }
 
@@ -1300,6 +1303,7 @@ async function loadDashboardData(
       email: user?.email ?? null,
       creditBalance,
       planName: plan.name,
+      hasUnlimitedCredits: plan.hasUnlimitedCredits,
       daysRemaining: plan.daysRemaining,
     },
     brandName: publicProductConfig.brand.name,

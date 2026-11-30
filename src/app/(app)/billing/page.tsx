@@ -219,10 +219,10 @@ export default async function BillingPage() {
               <div>
                 <p className="text-[11px] font-bold text-primary">Your balance</p>
                 <p className="mt-1 text-[31px] font-black leading-none tracking-[-0.055em] text-foreground">
-                  {balance.creditBalance} credits
+                  {balance.hasUnlimitedCredits ? "Unlimited credits" : `${balance.creditBalance} credits`}
                 </p>
                 <p className="mt-3 text-[13px] text-muted">
-                  {balance.creditBalance > 0 ? "Ready to use" : "No active credits"}
+                  {balance.hasUnlimitedCredits ? "Test account" : balance.creditBalance > 0 ? "Ready to use" : "No active credits"}
                 </p>
               </div>
             </div>

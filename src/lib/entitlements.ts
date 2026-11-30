@@ -501,7 +501,30 @@ export async function reserveEntitlement(input: ReservationInput) {
       input.productAction,
     );
 
-    if (before.balance < input.units) {
+    let availableBalance = before.balance;
+    if (availableBalance < input.units) {
+      const account = await tx.user.findUnique({
+        where: { id: input.userId },
+        select: { isTestAccount: true },
+      });
+      if (account?.isTestAccount) {
+        // Fund only this operation, under the same user lock as its reservation.
+        // Keeping real ledger entries preserves retry and consumption accounting.
+        const units = input.units - availableBalance;
+        await createEntry(tx, {
+          userId: input.userId,
+          productAction: input.productAction,
+          action: "grant",
+          units,
+          balanceAfter: input.units,
+          idempotencyKey: `${input.idempotencyKey}:test-funding`,
+          metadata: { source: "unlimited_test_account", reservationKey: input.idempotencyKey },
+        });
+        availableBalance += units;
+      }
+    }
+
+    if (availableBalance < input.units) {
       throw new EntitlementLedgerError(
         "insufficient_balance",
         "Insufficient entitlement balance for reservation.",
@@ -511,7 +534,7 @@ export async function reserveEntitlement(input: ReservationInput) {
     const entry = await createEntry(tx, {
       ...input,
       action: "reserve",
-      balanceAfter: before.balance - input.units,
+      balanceAfter: availableBalance - input.units,
     });
 
     return {

@@ -18,6 +18,7 @@ export interface DashboardUser {
   name: string | null;
   email: string | null;
   creditBalance: number;
+  hasUnlimitedCredits?: boolean;
   planName: string;
   daysRemaining: number;
 }
@@ -90,6 +91,7 @@ export interface SidebarPlan {
   name: string;
   daysRemaining: number;
   hasUnlimitedSessions: boolean;
+  hasUnlimitedCredits?: boolean;
   creditBalance: number;
   currentVisaType: string | null;
   savedJobCount?: number;

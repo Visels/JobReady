@@ -269,6 +269,7 @@ function accountInitial(user: SidebarUser) {
 }
 
 function planSummary(plan: SidebarPlan) {
+  if (plan.hasUnlimitedCredits) return "Unlimited credits";
   if (plan.creditBalance > 0) {
     return `${plan.creditBalance} credit${plan.creditBalance === 1 ? "" : "s"}`;
   }
@@ -637,7 +638,7 @@ function AccountMenuPanel({
           ))}
         </nav>
 
-        {plan.creditBalance === 0 ? (
+        {plan.creditBalance === 0 && !plan.hasUnlimitedCredits ? (
           <section aria-label="Add credits" className="mx-4 mb-3 rounded-xl border border-muted-line bg-surface-warm p-3 sm:mx-5">
             <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold text-foreground">
               <PlusCircle className="h-4 w-4 text-primary" strokeWidth={1.8} aria-hidden="true" />
@@ -757,7 +758,7 @@ function WorkspaceTopBar({
       });
     }
     if (
-      plan.creditBalance === 0
+      plan.creditBalance === 0 && !plan.hasUnlimitedCredits
     ) {
       items.push({
         id: "credits",
